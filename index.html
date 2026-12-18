@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Login</title>
+<style>
+body {
+  background:#10111b;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+  padding:40px 15px;
+}
+.box {
+  background:#202235;
+  padding:25px;
+  border-radius:15px;
+  max-width:350px;
+  margin:30px auto;
+}
+input,button {
+  width:90%;
+  padding:13px;
+  margin:8px;
+  border:0;
+  border-radius:8px;
+}
+button {
+  background:#7658ff;
+  color:white;
+  cursor:pointer;
+}
+small {color:#bbb;}
+</style>
+</head>
+<body>
+
+<div class="box">
+<h2>Demo Login</h2>
+<p>Bu, test giriş səhifəsidir.</p>
+<input id="username" placeholder="Demo istifadəçi adı">
+<input id="password" type="password"
+placeholder="Demo şifrə">
+<button onclick="login()">Daxil ol</button>
+<p id="message"></p>
+</div>
+
+<div class="box">
+<h3>Admin paneli</h3>
+<input id="admin" type="password"
+placeholder="Admin kodu">
+<button onclick="showLogs()">Girişləri göstər</button>
+<div id="logs"></div>
+</div>
+
+<script>
+const ADMIN_CODE = "2468";
+
+function login() {
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+
+  if (!username || !password) {
+    document.getElementById("message").textContent =
+      "Məlumatları doldur!";
+    return;
+  }
+
+  const logs = JSON.parse(localStorage.getItem("demoLogs") || "[]");
+
+  logs.push({
+    username,
+    demoPassword: password,
+    time: new Date().toLocaleString()
+  });
+
+  localStorage.setItem("demoLogs", JSON.stringify(logs));
+
+  document.getElementById("message").textContent =
+    "Demo giriş uğurludur!";
+}
+
+function showLogs() {
+  if (document.getElementById("admin").value !== ADMIN_CODE) {
+    alert("Admin kodu yanlışdır!");
+    return;
+  }
+
+  const logs = JSON.parse(localStorage.getItem("demoLogs") || "[]");
+  document.getElementById("logs").innerHTML =
+    logs.map(x =>
+      `<p>İstifadəçi: ${escapeHTML(x.username)}<br>
+      Demo şifrə: ${escapeHTML(x.demoPassword)}<br>
+      Vaxt: ${escapeHTML(x.time)}</p><hr>`
+    ).join("");
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
+  );
+}
+</script>
+</body>
+</html>
